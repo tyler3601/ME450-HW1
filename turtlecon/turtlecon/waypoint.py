@@ -6,6 +6,7 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from std_srvs.srv import Empty
 
+from geometry_msgs.msg import Twist
 
 class Waypoint(Node):
     """
@@ -13,12 +14,11 @@ class Waypoint(Node):
 
     Publishes
     ---------
-    ######
-
+    pure_cmd_vel
 
     Parameters
     ----------
-    frequency: Integer - cycles per second at which program runs
+    frequency: cycles per second at which program runs
 
     Services
     --------
@@ -32,16 +32,15 @@ class Waypoint(Node):
     """
 
     def __init__(self):
-        """Create MyNode."""
+        """Create Waypoint Node."""
         super().__init__('waypoint')
-        self.get_logger().info('Waypoint Node')\
+        self.get_logger().info('Waypoint Node')
 
         #BEGIN_CITAION [1]
         self.declare_parameter('frequency', 100)
-        self._freq = self.get_parameter('frequency').value #use default value of 100, otherwise 
-        self._pub = self.create_publisher(Int64, 'count', 10)
-        self._tmr = self.create_timer(self._freq, self.timer_callback)
-        #self._srv = self.create_service(Empty, 'toggle', self.toggle_callback)
+        self._freq = self.get_parameter('frequency').value #--ros-args -p frequency:=100.0
+        self.pure_cmd_vel_pub = self.create_publisher(Twist, 'pure_cmd_vel', 10)
+        self._tmr = self.create_timer(1/self._freq, self.timer_callback) # T=1/f
         #END_CITAION [1]
 
 
@@ -49,8 +48,6 @@ class Waypoint(Node):
     def timer_callback(self):
         self.get_logger().debug('Timer!!!')
     #BEGIN_CITATION [3]
-
-
 
 def main(args=None):
     """Entrypoint for the mynode ROS node."""
@@ -60,7 +57,6 @@ def main(args=None):
             rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
-
 
 if __name__ == '__main__':
     main(sys.argv)

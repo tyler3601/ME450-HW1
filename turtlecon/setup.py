@@ -27,7 +27,8 @@ setup(
     #BEGIN_CITATION [2]
     entry_points={
         'console_scripts': [
-            'waypoint = turtlecon.waypoint:main' #This tells ROS how to use this node as an executable (before doing this got "No executable found error")
+            'waypoint = turtlecon.waypoint:main', #This tells ROS how to use this node as an executable
+            'corrupt = turtlecon.corrupt:main',
         ],
     },
     #END_CITATION [2]

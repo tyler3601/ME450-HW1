@@ -8,4 +8,21 @@ https://github.com/m-elwin/me495_demo/blob/main/setup.py
 
 [3] Google Gemini, explanation/summary of ROS 2 timer behavior and timer callback usage, accessed October 1, 2026.
 
+[4] Satyarth Shree, "ROS 2 Tutorial for Beginners - Part 8: Create Your First Subscriber Node in Python," Medium.
+https://medium.com/@satyarthshree45/ros-2-tutorial-for-beginners-part-8-create-your-first-subscriber-node-in-python-57a4b2f978f2
+Accessed October 3, 2026.
+
+[5] Satyarth Shree, "ROS 2 Tutorial for Beginners - Part 7: Create Your First Publisher Node in Python," Medium.
+https://medium.com/@satyarthshree45/ros-2-tutorial-for-beginners-part-7-creating-a-publisher-and-exploring-it-with-ros-2-cli-d98ac9cb4dd0
+Accessed October 3, 2026.
+
+[6] Stack Overflow, "Adding noise to a signal in Python."
+https://stackoverflow.com/questions/14058340/adding-noise-to-a-signal-in-python
+Accessed October 3, 2026.
+
+[8] University of Chicago, "ROS 2 Intro."
+https://classes.cs.uchicago.edu/archive/2025/fall/20600-1/ros2_intro.html
+Accessed October 3, 2026.
+
+
 
