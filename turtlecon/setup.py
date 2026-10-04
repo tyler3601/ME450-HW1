@@ -23,8 +23,12 @@ setup(
             'pytest',
         ],
     },
+
+    #BEGIN_CITATION [2]
     entry_points={
         'console_scripts': [
+            'waypoint = turtlecon.waypoint:main' #This tells ROS how to use this node as an executable (before doing this got "No executable found error")
         ],
     },
+    #END_CITATION [2]
 )

@@ -1,1 +1,11 @@
-#citations placeholder
+Citations 
+
+[1] Matthew Elwin, "me495_demo/setup.py", GitHub.
+https://github.com/m-elwin/me495_demo/blob/main/me495_demo/mynode.py
+
+[2] Matthew Elwin, "me495_demo/setup.py", GitHub, line 27.
+https://github.com/m-elwin/me495_demo/blob/main/setup.py
+
+[3] Google Gemini, explanation/summary of ROS 2 timer behavior and timer callback usage, accessed October 1, 2026.
+
+
