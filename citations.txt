@@ -20,9 +20,18 @@ Accessed October 3, 2026.
 https://stackoverflow.com/questions/14058340/adding-noise-to-a-signal-in-python
 Accessed October 3, 2026.
 
-[8] University of Chicago, "ROS 2 Intro."
+[7] University of Chicago, "ROS 2 Intro."
 https://classes.cs.uchicago.edu/archive/2025/fall/20600-1/ros2_intro.html
 Accessed October 3, 2026.
+
+[8] Google AI Overview, explanation of accessing fields in a ROS 2
+geometry_msgs/msg/Twist message using dot notation, including
+linear.x and angular.z. Accessed October 5, 2026.
+
+[9] Google AI Overview, explanation that ROS 2 Python messages are instantiated
+by calling the message class constructor and populated by assigning to message fields.
+Accessed October 5, 2026.
+
 
 
 

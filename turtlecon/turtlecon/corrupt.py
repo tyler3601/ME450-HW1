@@ -1,11 +1,9 @@
 
 import sys
 
-from example_interfaces.msg import Int64
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-from std_srvs.srv import Empty
 import numpy as np
 
 from geometry_msgs.msg import Twist
@@ -32,18 +30,49 @@ class Corrupt(Node):
         """Create Node."""
         super().__init__('corrupt')
         self.get_logger().info('Corrupt Node')
-        self.declare_parameter('noise', 0.00) #--ros-args -p noise:=0.50
-        self._inc = self.get_parameter('noise').value 
+        self.declare_parameter('noise', 0.50) #--ros-args -p noise:=0.50
+        self._noise = self.get_parameter('noise').value 
         #BEGIN_CITATION [4][5]
         self.pure_cmd_vel_sub = self.create_subscription(Twist, 'pure_cmd_vel', self.corrupt_callback, 10) #Type,Name, Subscriber callback, Qos
-        self.cmd_vel_pub = self.create_publisher(Twist,'cmd_vel', 10) 
+        self.corrupt_cmd_vel_pub = self.create_publisher(Twist,'cmd_vel', 10) 
         #BEGIN_CITATION [4][5]
 
     def corrupt_callback(self,twist_msg):
+        
+        #BEGIN_CITATION [8]
+        linear_x = twist_msg.linear.x
+        linear_y = twist_msg.linear.y
+        linear_z = twist_msg.linear.z
+        angular_x = twist_msg.angular.x
+        angular_y = twist_msg.angular.y
+        angular_z = twist_msg.angular.z
+        #END_CITATION [8]
+
         #BEGIN_CITATION [6]
-        noise = np.random.normal(0,1,100)
-        print(noise)
+        linear_noise_x = np.random.normal(0, self._noise * np.abs(linear_x)) #mean, SD
+        linear_noise_y = np.random.normal(0, self._noise * np.abs(linear_y))
+        linear_noise_z = np.random.normal(0, self._noise * np.abs(linear_z))
+        angular_noise_x = np.random.normal(0, self._noise * np.abs(angular_x))
+        angular_noise_y = np.random.normal(0, self._noise * np.abs(angular_y))
+        angular_noise_z = np.random.normal(0, self._noise * np.abs(angular_z))
         #END_CITATION [6]
+
+        #BEGIN_CITATION [9]
+        corrupt_velocities_msg = Twist()
+        #END_CITATION [9]
+
+        corrupt_velocities_msg.linear.x = linear_x + linear_noise_x
+        corrupt_velocities_msg.linear.y = linear_y + linear_noise_y
+        corrupt_velocities_msg.linear.z = linear_z + linear_noise_z
+        corrupt_velocities_msg.angular.x = angular_x + angular_noise_x
+        corrupt_velocities_msg.angular.y = angular_y + angular_noise_y
+        corrupt_velocities_msg.angular.z = angular_z + angular_noise_z
+
+        self.corrupt_cmd_vel_pub.publish(corrupt_velocities_msg)
+
+
+        
+        
 
 
 def main(args=None):
