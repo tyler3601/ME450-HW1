@@ -36,6 +36,11 @@ class Waypoint(Node):
         super().__init__('waypoint')
         self.get_logger().info('Waypoint Node')
 
+        self.moving = False #(Stopped default)
+        #ros2 service call /toggle std_srvs/srv/Empty "{}"
+        self.toggle_srv = self.create_service(Empty, 'toggle', self.toggle_callback) #type, name, and callback
+        
+
         #BEGIN_CITAION [1]
         self.declare_parameter('frequency', 100)
         self._freq = self.get_parameter('frequency').value #--ros-args -p frequency:=100.0
@@ -46,8 +51,19 @@ class Waypoint(Node):
 
     #BEGIN_CITATION [3]
     def timer_callback(self):
-        self.get_logger().debug('Timer!!!')
+        if self.moving == True:
+            self.get_logger().debug('Timer!!!')
     #BEGIN_CITATION [3]
+
+    def toggle_callback(self, request, response):
+        if self.moving == False:
+            self.moving = True
+            self.get_logger().info('Toggle switched to True')
+        else: 
+            self.moving = False
+            self.get_logger().info('Stopping')
+
+        return response
 
 def main(args=None):
     """Entrypoint for the waypoint ROS node."""

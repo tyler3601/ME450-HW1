@@ -71,10 +71,6 @@ class Corrupt(Node):
         self.corrupt_cmd_vel_pub.publish(corrupt_velocities_msg)
 
 
-        
-        
-
-
 def main(args=None):
     """Entrypoint for the corrupt ROS node"""
     try:
