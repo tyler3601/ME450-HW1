@@ -12,9 +12,9 @@
 
   #Start: added by me based on notes
    <buildtool_depend>rosidl_default_generators</buildtool_depend>
-  <exec_depend>rosidl_default_runtime<exec_depend>
-  <depend>geometry_msgs<depend>
-  <member_of_group>rosidl_interface_packages<member_of_group>
+  <exec_depend>rosidl_default_runtime</exec_depend>
+  <depend>geometry_msgs</depend>
+  <member_of_group>rosidl_interface_packages</member_of_group>
   #End: added by me based on notes
 
   <test_depend>ament_lint_auto</test_depend>

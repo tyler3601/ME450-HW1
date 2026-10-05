@@ -1,5 +1,5 @@
 # BEGIN_CITATION [10]
-geometry_msgs/msg/Point[] waypoints
+geometry_msgs/Point[] waypoints
 ---
 float64 distance
 # END_CITATION [10]
