@@ -47,7 +47,7 @@ class Corrupt(Node):
 
 
 def main(args=None):
-    """Entrypoint for the corrupt node ROS node."""
+    """Entrypoint for the corrupt ROS node"""
     try:
         with rclpy.init(args=args):
             node = Corrupt()

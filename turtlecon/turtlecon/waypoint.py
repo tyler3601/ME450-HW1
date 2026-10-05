@@ -50,7 +50,7 @@ class Waypoint(Node):
     #BEGIN_CITATION [3]
 
 def main(args=None):
-    """Entrypoint for the mynode ROS node."""
+    """Entrypoint for the waypoint ROS node."""
     try:
         with rclpy.init(args=args):
             node = Waypoint()
