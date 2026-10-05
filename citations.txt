@@ -32,6 +32,10 @@ linear.x and angular.z. Accessed October 5, 2026.
 by calling the message class constructor and populated by assigning to message fields.
 Accessed October 5, 2026.
 
+[10] Robotics Back-End, "ROS2 – Create Custom Message."
+https://roboticsbackend.com/ros2-create-custom-message/
+Accessed October 5, 2026.
+
 
 
 
