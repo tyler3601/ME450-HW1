@@ -73,13 +73,19 @@ class Waypoint(Node):
         total_distance = 0.0
         waypoints = request.waypoints
 
-        for i in range(len(waypoints)-1): 
+        for i in range(len(waypoints)-1): #minus 1 to avoid next point crashing program
             current_point = np.array([waypoints[i].x, waypoints[i].y])
             next_point = np.array([waypoints[i+1].x, waypoints[i+1].y])
             diff = next_point - current_point
             distance_calculation = np.linalg.norm(diff)
             total_distance = total_distance + distance_calculation
 
+        first_point = np.array([waypoints[0].x, waypoints[0].y])
+        last_point = np.array([waypoints[-1].x, waypoints[-1].y])
+        final_diff = first_point-last_point
+        back_to_origin_distance = np.linalg.norm(final_diff)
+        total_distance = total_distance + back_to_origin_distance
+        
         response.distance = total_distance
         return response
     
