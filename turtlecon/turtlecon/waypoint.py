@@ -5,8 +5,11 @@ import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from std_srvs.srv import Empty
+from turtle_interfaces.srv import LoadWaypoints
 
 from geometry_msgs.msg import Twist
+import numpy as np
+
 
 class Waypoint(Node):
     """
@@ -39,6 +42,7 @@ class Waypoint(Node):
         self.moving = False #(Stopped default)
         #ros2 service call /toggle std_srvs/srv/Empty "{}"
         self.toggle_srv = self.create_service(Empty, 'toggle', self.toggle_callback) #type, name, and callback
+        self.load_srv = self.create_service(LoadWaypoints, 'load', self.load_callback) #type, name, and callback
         
 
         #BEGIN_CITAION [1]
@@ -64,6 +68,21 @@ class Waypoint(Node):
             self.get_logger().info('Stopping')
 
         return response
+
+    def load_callback(self, request, response):
+        total_distance = 0.0
+        waypoints = request.waypoints
+
+        for i in range(len(waypoints)-1): 
+            current_point = np.array([waypoints[i].x, waypoints[i].y])
+            next_point = np.array([waypoints[i+1].x, waypoints[i+1].y])
+            diff = next_point - current_point
+            distance_calculation = np.linalg.norm(diff)
+            total_distance = total_distance + distance_calculation
+
+        response.distance = total_distance
+        return response
+    
 
 def main(args=None):
     """Entrypoint for the waypoint ROS node."""
