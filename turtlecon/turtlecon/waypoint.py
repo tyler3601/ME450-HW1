@@ -8,6 +8,8 @@ from std_srvs.srv import Empty
 from turtle_interfaces.srv import LoadWaypoints
 
 from geometry_msgs.msg import Twist
+from turtlesim_msgs.msg import Pose
+
 import numpy as np
 
 
@@ -40,10 +42,16 @@ class Waypoint(Node):
         self.get_logger().info('Waypoint Node')
 
         self.moving = False #(Stopped default)
+        self.waypoints = []
+        self.current_waypoint = 0
+        self.current_x = 0.0
+        self.current_y = 0.0
+        self.current_theta = 0.0
         #ros2 service call /toggle std_srvs/srv/Empty "{}"
         self.toggle_srv = self.create_service(Empty, 'toggle', self.toggle_callback) #type, name, and callback
         self.load_srv = self.create_service(LoadWaypoints, 'load', self.load_callback) #type, name, and callback
-        
+
+        self.turtle_pose_sub = self.create_subscription(Pose, 'turtle1/pose', self.turtle_pose_callback,10) #get pose from turtlesim
 
         #BEGIN_CITAION [1]
         self.declare_parameter('frequency', 100)
@@ -51,6 +59,13 @@ class Waypoint(Node):
         self.pure_cmd_vel_pub = self.create_publisher(Twist, 'pure_cmd_vel', 10)
         self._tmr = self.create_timer(1/self._freq, self.timer_callback) # T=1/f
         #END_CITAION [1]
+
+
+    def turtle_pose_callback(self,pose_msg):
+        self.current_x = pose_msg.x
+        self.current_y = pose_msg.y
+        self.current_theta = pose_msg.theta
+        self.get_logger().info(f'x=msg{pose_msg.x},y=msg{pose_msg.y},theta=msg{pose_msg.theta}')
 
 
     #BEGIN_CITATION [3]
@@ -72,6 +87,10 @@ class Waypoint(Node):
     def load_callback(self, request, response):
         total_distance = 0.0
         waypoints = request.waypoints
+        self.moving = False #loading new waypoints should put turtle in stopped state
+
+        self.waypoints = waypoints #store waypoints we are given
+        self.current_waypoint = 0
 
         for i in range(len(waypoints)-1): #minus 1 to avoid next point crashing program
             current_point = np.array([waypoints[i].x, waypoints[i].y])
