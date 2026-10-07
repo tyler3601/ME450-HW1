@@ -1,6 +1,5 @@
 
 import sys
-from example_interfaces.msg import Int64
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
@@ -9,6 +8,8 @@ from turtle_interfaces.srv import LoadWaypoints
 
 from geometry_msgs.msg import Twist
 from turtlesim_msgs.msg import Pose
+
+from turtlesim_msgs.srv import TeleportAbsolute, SetPen
 
 import numpy as np
 
@@ -51,7 +52,10 @@ class Waypoint(Node):
         self.toggle_srv = self.create_service(Empty, 'toggle', self.toggle_callback) #type, name, and callback
         self.load_srv = self.create_service(LoadWaypoints, 'load', self.load_callback) #type, name, and callback
 
-        self.turtle_pose_sub = self.create_subscription(Pose, 'turtle1/pose', self.turtle_pose_callback,10) #get pose from turtlesim
+        self.turtle_pose_sub = self.create_subscription(Pose, '/turtle1/pose', self.turtle_pose_callback,10) #get pose from turtlesim
+
+        self.teleport_client = self.create_client(TeleportAbsolute,'/turtle1/teleport_absolute')
+        self.pen_client = self.create_client(SetPen,'/turtle1/set_pen')
 
         #BEGIN_CITAION [1]
         self.declare_parameter('frequency', 100)
@@ -60,6 +64,12 @@ class Waypoint(Node):
         self._tmr = self.create_timer(1/self._freq, self.timer_callback) # T=1/f
         #END_CITAION [1]
 
+    #BEGIN_CITATION[11]
+    def teleport(self, x, y, theta):
+        request = TeleportAbsolute.Request()
+        request.x, request.y, request.theta = x, y, theta
+        self.teleport_client.call_async(request)
+    #END_CITATION[11]
 
     def turtle_pose_callback(self,pose_msg):
         self.current_x = pose_msg.x
@@ -91,6 +101,8 @@ class Waypoint(Node):
 
         self.waypoints = waypoints #store waypoints we are given
         self.current_waypoint = 0
+        first = self.waypoints[0]
+        self.teleport(first.x, first.y,0.0)
 
         for i in range(len(waypoints)-1): #minus 1 to avoid next point crashing program
             current_point = np.array([waypoints[i].x, waypoints[i].y])

@@ -36,6 +36,11 @@ Accessed October 5, 2026.
 https://roboticsbackend.com/ros2-create-custom-message/
 Accessed October 5, 2026.
 
+[11] Muse AI, response explaining ROS 2 turtlesim triangle drawing using
+TeleportAbsolute, SetPen, Twist commands, pose feedback, and triangle vertex
+geometry. Accessed October 7, 2026. Full transcript saved in
+ai_citations/muse_ai_triangle_drawing.txt
+
 
 
 
