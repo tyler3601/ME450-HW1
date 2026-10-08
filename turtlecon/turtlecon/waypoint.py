@@ -12,6 +12,7 @@ from turtlesim_msgs.msg import Pose
 from turtlesim_msgs.srv import TeleportAbsolute, SetPen
 
 import numpy as np
+import math
 
 
 class Waypoint(Node):
@@ -44,7 +45,7 @@ class Waypoint(Node):
 
         self.moving = False #(Stopped default)
         self.waypoints = []
-        self.current_waypoint = 0
+        self.current_waypoint_index = 0
         self.current_x = 0.0
         self.current_y = 0.0
         self.current_theta = 0.0
@@ -69,13 +70,32 @@ class Waypoint(Node):
         request = TeleportAbsolute.Request()
         request.x, request.y, request.theta = x, y, theta
         self.teleport_client.call_async(request)
+
+    def triangle_maker(self,cx,cy,direction, width, height):
+        #
+        ax, bx = 2 * height / 3, -height / 3 #ax-> x coord of triangle apex, bx-> x coord of triangle base
+        my_triangle = [(ax, 0), (bx, width / 2), (bx, -width / 2)] #create vertices
+        c, s = math.cos(direction), math.sin(direction) #for 2D rotation matrix formula
+        my_points= [] #list of our points
+
+        #rotate
+        for x,y in my_triangle:
+            rotated_x = x * c - y * s
+            rotated_y = x * s + y * c
+
+            #now translate to be in frame of turtlesim (use cx,cy)
+            actual_x = cx+rotated_x
+            actual_y = cy+rotated_y
+            my_points.append((actual_x,actual_y))
+
+        return my_points
     #END_CITATION[11]
 
     def turtle_pose_callback(self,pose_msg):
         self.current_x = pose_msg.x
         self.current_y = pose_msg.y
         self.current_theta = pose_msg.theta
-        self.get_logger().info(f'x=msg{pose_msg.x},y=msg{pose_msg.y},theta=msg{pose_msg.theta}')
+        #self.get_logger().info(f'x={pose_msg.x},y={pose_msg.y},theta={pose_msg.theta}')
 
 
     #BEGIN_CITATION [3]
@@ -100,9 +120,25 @@ class Waypoint(Node):
         self.moving = False #loading new waypoints should put turtle in stopped state
 
         self.waypoints = waypoints #store waypoints we are given
-        self.current_waypoint = 0
+        self.current_waypoint_index = 0
+
+        current = self.waypoints[0]
+        next = self.waypoints[1]
+
+        diff_x = next.x - current.x
+        diff_y = next.y - current.y
+
+        direction_to_waypoint = math.atan2(diff_y,diff_x)
+
+        #now call out helper function
+        triangles = self.triangle_maker(current.x,current.y,direction_to_waypoint, 1.0, 1.5)
+        self.get_logger().info(f'Triangle vertices {triangles}')
+
         first = self.waypoints[0]
-        self.teleport(first.x, first.y,0.0)
+        self.teleport(first.x, first.y,0.0) #move turtle to that first waypoint
+        
+
+
 
         for i in range(len(waypoints)-1): #minus 1 to avoid next point crashing program
             current_point = np.array([waypoints[i].x, waypoints[i].y])
