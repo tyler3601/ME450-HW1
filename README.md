@@ -17,3 +17,9 @@ A waypoint following project for ROS 2
 ` service loads waypoints for the turtle to follow
 3. The `ros2 service call /toggle std_srvs/srv/Empty "{}"
 ` starts and stops the turtle.
+
+## Tasks asks I still need to finish:
+1) Plot centroid of triangle
+2) Publish Error Metrics
+3) Create proper launch.xml file
+4) Capture final Screencast and ros2bag
