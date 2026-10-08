@@ -46,6 +46,7 @@ class Waypoint(Node):
         self.moving = False #(Stopped default)
         self.waypoints = []
         self.current_waypoint_index = 0
+        self.current_triangle_index = 0
         self.current_x = 0.0
         self.current_y = 0.0
         self.current_theta = 0.0
@@ -141,10 +142,27 @@ class Waypoint(Node):
         future.add_done_callback(self.finish)
 
     def finish(self,future):
-        self.pen_up()
+        pen_future = self.pen_up()
+        pen_future.add_done_callback(self.triangle_finish)
 
-    
+    def triangle_finish(self,future):
+        self.current_triangle_index+=1
+        if self.current_triangle_index < len((self.waypoints)):
+            self.draw_next_triangle()
 
+    def draw_next_triangle(self):
+        current = self.waypoints[self.current_triangle_index]
+        next_index = self.current_triangle_index + 1 
+        next_wp = self.waypoints[next_index]
+
+        diff_x = next_wp.x - current.x
+        diff_y = next_wp.y - current.y
+
+        direction_to_waypoint = math.atan2(diff_y,diff_x)
+
+        #now call out helper function
+        triangle = self.triangle_maker(current.x,current.y,direction_to_waypoint, 1.0, 1.5)
+        self.render_triangle(triangle)
 
     def triangle_maker(self,cx,cy,direction, width, height):
         #
