@@ -47,5 +47,8 @@ Accessed October 7, 2026.
 [13] Google Gemini AI Overview, explanation of ROS 2 Python Future.add_done_callback() for asynchronous service and action calls, including use with call_async(). 
 Accessed October 7, 2026. 
 
+[14] Google Gemini AI Overview, explanation of using Python modulo (%) for circular list indexing so the index wraps from the last element back to 0. 
+Accessed October 8, 2026.
+
 
 

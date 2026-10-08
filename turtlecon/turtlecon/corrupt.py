@@ -30,11 +30,11 @@ class Corrupt(Node):
         """Create Node."""
         super().__init__('corrupt')
         self.get_logger().info('Corrupt Node')
-        self.declare_parameter('noise', 0.50) #--ros-args -p noise:=0.50
+        self.declare_parameter('noise', 0.05) #--ros-args -p noise:=0.05
         self._noise = self.get_parameter('noise').value 
         #BEGIN_CITATION [4][5]
-        self.pure_cmd_vel_sub = self.create_subscription(Twist, 'pure_cmd_vel', self.corrupt_callback, 10) #Type,Name, Subscriber callback, Qos
-        self.corrupt_cmd_vel_pub = self.create_publisher(Twist,'cmd_vel', 10) 
+        self.pure_cmd_vel_sub = self.create_subscription(Twist, '/turtle1/pure_cmd_vel', self.corrupt_callback, 10) #Type,Name, Subscriber callback, Qos
+        self.corrupt_cmd_vel_pub = self.create_publisher(Twist,'/turtle1/cmd_vel', 10) 
         #BEGIN_CITATION [4][5]
 
     def corrupt_callback(self,twist_msg):

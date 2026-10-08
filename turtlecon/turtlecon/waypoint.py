@@ -63,9 +63,11 @@ class Waypoint(Node):
         #BEGIN_CITAION [1]
         self.declare_parameter('frequency', 100)
         self._freq = self.get_parameter('frequency').value #--ros-args -p frequency:=100.0
-        self.pure_cmd_vel_pub = self.create_publisher(Twist, 'pure_cmd_vel', 10)
+        self.pure_cmd_vel_pub = self.create_publisher(Twist, '/turtle1/pure_cmd_vel', 10)
         self._tmr = self.create_timer(1/self._freq, self.timer_callback) # T=1/f
         #END_CITAION [1]
+        self.declare_parameter('tolerance', .05)
+        self.tolerance = self.get_parameter('tolerance').value 
 
     #BEGIN_CITATION[11]
     def teleport(self, x, y, theta):
@@ -152,7 +154,12 @@ class Waypoint(Node):
 
     def draw_next_triangle(self):
         current = self.waypoints[self.current_triangle_index]
-        next_index = self.current_triangle_index + 1 
+
+        #BEGIN_CITATION [13]
+        next_index = (self.current_triangle_index + 1 ) % len(self.waypoints)
+        #END_CITATION [13]
+
+
         next_wp = self.waypoints[next_index]
 
         diff_x = next_wp.x - current.x
@@ -194,11 +201,37 @@ class Waypoint(Node):
     #BEGIN_CITATION [3]
     def timer_callback(self):
         if self.moving == True:
-            self.get_logger().debug('Timer!!!')
     #BEGIN_CITATION [3]
+            target = self.waypoints[self.current_waypoint_index]
+            diff_x = target.x - self.current_x
+            diff_y = target.y - self.current_y
+
+            dist = math.sqrt(diff_x**2 + diff_y**2)
+            self.get_logger().debug(f'Target={self.current_waypoint_index}, distance = {dist}')
+            if dist < self.tolerance:
+                self.current_waypoint_index +=1
+                #make sure we go back to o from last waypoint
+                if self.current_waypoint_index >= len(self.waypoints):
+                    self.current_waypoint_index =0
+                return
+
+            #what angle should turtle face
+            angle = math.atan2(diff_y,diff_x)
+            angle_error = angle - self.current_theta
+            #create message
+
+            vel_msg = Twist()
+            vel_msg.linear.x = 1.0
+            gain = 2.0
+            vel_msg.angular.z = gain * angle_error
+            self.pure_cmd_vel_pub.publish(vel_msg)
+            self.get_logger().debug('sending command')
 
     def toggle_callback(self, request, response):
         if self.moving == False:
+            if len(self.waypoints) == 0:
+                self.get_logger().error('no waypoints loaded')
+                return response
             self.moving = True
             self.get_logger().info('Toggle switched to True')
         else: 
@@ -219,8 +252,8 @@ class Waypoint(Node):
         current = self.waypoints[0]
         next_wp = self.waypoints[1]
 
-        diff_x = next_wp.x - current.x
-        diff_y = next_wp.y - current.y
+        diff_x = next_wp.x - self.current_x
+        diff_y = next_wp.y - self.current_y
 
         direction_to_waypoint = math.atan2(diff_y,diff_x)
 
