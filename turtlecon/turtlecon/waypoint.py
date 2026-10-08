@@ -11,6 +11,8 @@ from turtlesim_msgs.msg import Pose
 
 from turtlesim_msgs.srv import TeleportAbsolute, SetPen
 
+from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
+
 import numpy as np
 import math
 
@@ -41,6 +43,7 @@ class Waypoint(Node):
     def __init__(self):
         """Create Waypoint Node."""
         super().__init__('waypoint')
+        self.client_group = MutuallyExclusiveCallbackGroup()
         self.get_logger().info('Waypoint Node')
 
         self.moving = False #(Stopped default)
@@ -56,9 +59,9 @@ class Waypoint(Node):
 
         self.turtle_pose_sub = self.create_subscription(Pose, '/turtle1/pose', self.turtle_pose_callback,10) #get pose from turtlesim
 
-        self.teleport_client = self.create_client(TeleportAbsolute,'/turtle1/teleport_absolute')
-        self.pen_client = self.create_client(SetPen,'/turtle1/set_pen')
-        self.reset_client = self.create_client(Empty,'/reset')
+        self.teleport_client = self.create_client(TeleportAbsolute,'/turtle1/teleport_absolute',callback_group=self.client_group)
+        self.pen_client = self.create_client(SetPen,'/turtle1/set_pen',callback_group=self.client_group)
+        self.reset_client = self.create_client(Empty,'/reset',callback_group=self.client_group)
 
         #BEGIN_CITAION [1]
         self.declare_parameter('frequency', 100)
@@ -80,7 +83,8 @@ class Waypoint(Node):
 
     def reset(self):
         request = Empty.Request()
-        self.reset_client.call_async(request)
+        future = self.reset_client.call_async(request) #future allows it be awaitable
+        return future
 
     #BEGIN_CITATION[12]
     def pen_up(self):
@@ -107,69 +111,46 @@ class Waypoint(Node):
     #END_CITATION[12]
 
     #using chaining of async service calls 
-    def render_triangle(self, triangle): 
+    async def render_triangle(self, triangle): 
         #store trinagle vertices in node
         self.triangle = triangle
+        top=triangle[0]
+        corner1=triangle[1]
+        corner2=triangle[2]
+        await self.pen_up()
 
-        #BEGIN_CITATION [13]
-        #start service call and when it finishes run next function
-        future = self.pen_up()
-        future.add_done_callback(self.go_to_triangle_top)
-        #END_CITATION [13]
-    
-    def go_to_triangle_top(self,future):
-        top = self.triangle[0]
+        await self.teleport(top[0],top[1],0.0)
 
-        future = self.teleport(top[0],top[1], 0.0)
+        await self.pen_down()
 
-        future.add_done_callback(self.start_drawing)
+        await self.teleport(corner1[0],corner1[1],0.0)
+        
+        await self.teleport(corner2[0],corner2[1],0.0)
 
-    def start_drawing(self,future):
-        future = self.pen_down()
-        future.add_done_callback(self.draw_edge_one)
+        await self.teleport(top[0],top[1],0.0)
 
-    def draw_edge_one(self,future):
-        side1 = self.triangle[1]
-        future = self.teleport(side1[0],side1[1], 0.0)
-        future.add_done_callback(self.draw_edge_two)
+        await self.pen_up()
 
-    def draw_edge_two(self,future):
-        side2 = self.triangle[2]
-        future = self.teleport(side2[0],side2[1], 0.0)
-        future.add_done_callback(self.draw_edge_three)
+        
 
-    def draw_edge_three(self,future):
-        side3 = self.triangle[0] #top of trinagle
-        future = self.teleport(side3[0],side3[1], 0.0)
-        future.add_done_callback(self.finish)
+    # def draw_next_triangle(self):
+    #     current = self.waypoints[self.current_triangle_index]
 
-    def finish(self,future):
-        pen_future = self.pen_up()
-        pen_future.add_done_callback(self.triangle_finish)
-
-    def triangle_finish(self,future):
-        self.current_triangle_index+=1
-        if self.current_triangle_index < len((self.waypoints)):
-            self.draw_next_triangle()
-
-    def draw_next_triangle(self):
-        current = self.waypoints[self.current_triangle_index]
-
-        #BEGIN_CITATION [13]
-        next_index = (self.current_triangle_index + 1 ) % len(self.waypoints)
-        #END_CITATION [13]
+    #     #BEGIN_CITATION [13]
+    #     next_index = (self.current_triangle_index + 1 ) % len(self.waypoints)
+    #     #END_CITATION [13]
 
 
-        next_wp = self.waypoints[next_index]
+    #     next_wp = self.waypoints[next_index]
 
-        diff_x = next_wp.x - current.x
-        diff_y = next_wp.y - current.y
+    #     diff_x = next_wp.x - current.x
+    #     diff_y = next_wp.y - current.y
 
-        direction_to_waypoint = math.atan2(diff_y,diff_x)
+    #     direction_to_waypoint = math.atan2(diff_y,diff_x)
 
-        #now call out helper function
-        triangle = self.triangle_maker(current.x,current.y,direction_to_waypoint, 1.0, 1.5)
-        self.render_triangle(triangle)
+    #     #now call out helper function
+    #     triangle = self.triangle_maker(current.x,current.y,direction_to_waypoint, 1.0, 1.5)
+    #     self.render_triangle(triangle)
 
     def triangle_maker(self,cx,cy,direction, width, height):
         #
@@ -240,7 +221,8 @@ class Waypoint(Node):
 
         return response
 
-    def load_callback(self, request, response):
+    #now this function can use await to pause (with aysnc)
+    async def load_callback(self, request, response):
         #self.reset()
         total_distance = 0.0
         waypoints = request.waypoints
@@ -249,23 +231,25 @@ class Waypoint(Node):
         self.waypoints = waypoints #store waypoints we are given
         self.current_waypoint_index = 0
 
-        current = self.waypoints[0]
-        next_wp = self.waypoints[1]
-
-        diff_x = next_wp.x - self.current_x
-        diff_y = next_wp.y - self.current_y
-
-        direction_to_waypoint = math.atan2(diff_y,diff_x)
-
-        #now call out helper function
-        triangle = self.triangle_maker(current.x,current.y,direction_to_waypoint, 1.0, 1.5)
-        self.get_logger().info(f'Triangle vertices {triangle}')
-        self.render_triangle(triangle)
         
-        first = self.waypoints[0]
-        self.teleport(first.x, first.y,direction_to_waypoint) #move turtle to that first waypoint
-        
+        for i in range(len(self.waypoints)):
+            current = self.waypoints[i]
 
+            #BEGIN_CITATION [13]
+            next_index = (i + 1 ) % len(self.waypoints)
+            #END_CITATION [13]
+            next_wp = self.waypoints[next_index]
+
+            diff_x = next_wp.x - current.x
+            diff_y = next_wp.y - current.y
+
+            direction_to_waypoint = math.atan2(diff_y,diff_x)
+
+            #now call out helper function
+            triangle = self.triangle_maker(current.x,current.y,direction_to_waypoint, 1.0, 1.5)
+            self.get_logger().info(f'Triangle vertices {triangle}')
+            await self.render_triangle(triangle)
+            
 
 
         for i in range(len(waypoints)-1): #minus 1 to avoid next point crashing program
