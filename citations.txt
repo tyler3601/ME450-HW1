@@ -41,6 +41,11 @@ TeleportAbsolute, SetPen, Twist commands, pose feedback, and triangle vertex
 geometry. Accessed October 7, 2026. Full transcript saved in
 ai_citations/muse_ai_triangle_drawing.txt
 
+[12] ROS Wiki, "turtlesim." https://wiki.ros.org/turtlesim
+Accessed October 7, 2026.
+
+[13] Google Gemini AI Overview, explanation of ROS 2 Python Future.add_done_callback() for asynchronous service and action calls, including use with call_async(). 
+Accessed October 7, 2026. 
 
 
 

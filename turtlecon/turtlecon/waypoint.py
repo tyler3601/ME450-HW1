@@ -57,6 +57,7 @@ class Waypoint(Node):
 
         self.teleport_client = self.create_client(TeleportAbsolute,'/turtle1/teleport_absolute')
         self.pen_client = self.create_client(SetPen,'/turtle1/set_pen')
+        self.reset_client = self.create_client(Empty,'/reset')
 
         #BEGIN_CITAION [1]
         self.declare_parameter('frequency', 100)
@@ -68,8 +69,82 @@ class Waypoint(Node):
     #BEGIN_CITATION[11]
     def teleport(self, x, y, theta):
         request = TeleportAbsolute.Request()
-        request.x, request.y, request.theta = x, y, theta
-        self.teleport_client.call_async(request)
+        request.x = x
+        request.y = y
+        request.theta = theta
+        tele_service_call = self.teleport_client.call_async(request)
+        return tele_service_call
+
+    def reset(self):
+        request = Empty.Request()
+        self.reset_client.call_async(request)
+
+    #BEGIN_CITATION[12]
+    def pen_up(self):
+        request = SetPen.Request()
+        request.r = 255
+        request.b = 255
+        request.g = 255
+        request.width = 3
+        request.off = 1
+
+        pen_service_call = self.pen_client.call_async(request)
+        return pen_service_call
+
+    def pen_down(self):
+        request = SetPen.Request()
+        request.r = 255
+        request.b = 255
+        request.g = 255
+        request.width = 3
+        request.off = 0
+    
+        pen_service_call = self.pen_client.call_async(request)
+        return pen_service_call
+    #END_CITATION[12]
+
+    #using chaining of async service calls 
+    def render_triangle(self, triangle): 
+        #store trinagle vertices in node
+        self.triangle = triangle
+
+        #BEGIN_CITATION [13]
+        #start service call and when it finishes run next function
+        future = self.pen_up()
+        future.add_done_callback(self.go_to_triangle_top)
+        #END_CITATION [13]
+    
+    def go_to_triangle_top(self,future):
+        top = self.triangle[0]
+
+        future = self.teleport(top[0],top[1], 0.0)
+
+        future.add_done_callback(self.start_drawing)
+
+    def start_drawing(self,future):
+        future = self.pen_down()
+        future.add_done_callback(self.draw_edge_one)
+
+    def draw_edge_one(self,future):
+        side1 = self.triangle[1]
+        future = self.teleport(side1[0],side1[1], 0.0)
+        future.add_done_callback(self.draw_edge_two)
+
+    def draw_edge_two(self,future):
+        side2 = self.triangle[2]
+        future = self.teleport(side2[0],side2[1], 0.0)
+        future.add_done_callback(self.draw_edge_three)
+
+    def draw_edge_three(self,future):
+        side3 = self.triangle[0] #top of trinagle
+        future = self.teleport(side3[0],side3[1], 0.0)
+        future.add_done_callback(self.finish)
+
+    def finish(self,future):
+        self.pen_up()
+
+    
+
 
     def triangle_maker(self,cx,cy,direction, width, height):
         #
@@ -115,6 +190,7 @@ class Waypoint(Node):
         return response
 
     def load_callback(self, request, response):
+        #self.reset()
         total_distance = 0.0
         waypoints = request.waypoints
         self.moving = False #loading new waypoints should put turtle in stopped state
@@ -123,19 +199,20 @@ class Waypoint(Node):
         self.current_waypoint_index = 0
 
         current = self.waypoints[0]
-        next = self.waypoints[1]
+        next_wp = self.waypoints[1]
 
-        diff_x = next.x - current.x
-        diff_y = next.y - current.y
+        diff_x = next_wp.x - current.x
+        diff_y = next_wp.y - current.y
 
         direction_to_waypoint = math.atan2(diff_y,diff_x)
 
         #now call out helper function
-        triangles = self.triangle_maker(current.x,current.y,direction_to_waypoint, 1.0, 1.5)
-        self.get_logger().info(f'Triangle vertices {triangles}')
-
+        triangle = self.triangle_maker(current.x,current.y,direction_to_waypoint, 1.0, 1.5)
+        self.get_logger().info(f'Triangle vertices {triangle}')
+        self.render_triangle(triangle)
+        
         first = self.waypoints[0]
-        self.teleport(first.x, first.y,0.0) #move turtle to that first waypoint
+        self.teleport(first.x, first.y,direction_to_waypoint) #move turtle to that first waypoint
         
 
 
