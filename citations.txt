@@ -1,1 +1,54 @@
-#citations placeholder
+Citations 
+
+[1] Matthew Elwin, "me495_demo/setup.py", GitHub.
+https://github.com/m-elwin/me495_demo/blob/main/me495_demo/mynode.py
+
+[2] Matthew Elwin, "me495_demo/setup.py", GitHub, line 27.
+https://github.com/m-elwin/me495_demo/blob/main/setup.py
+
+[3] Google Gemini, explanation/summary of ROS 2 timer behavior and timer callback usage, accessed October 1, 2026.
+
+[4] Satyarth Shree, "ROS 2 Tutorial for Beginners - Part 8: Create Your First Subscriber Node in Python," Medium.
+https://medium.com/@satyarthshree45/ros-2-tutorial-for-beginners-part-8-create-your-first-subscriber-node-in-python-57a4b2f978f2
+Accessed October 3, 2026.
+
+[5] Satyarth Shree, "ROS 2 Tutorial for Beginners - Part 7: Create Your First Publisher Node in Python," Medium.
+https://medium.com/@satyarthshree45/ros-2-tutorial-for-beginners-part-7-creating-a-publisher-and-exploring-it-with-ros-2-cli-d98ac9cb4dd0
+Accessed October 3, 2026.
+
+[6] Stack Overflow, "Adding noise to a signal in Python."
+https://stackoverflow.com/questions/14058340/adding-noise-to-a-signal-in-python
+Accessed October 3, 2026.
+
+[7] University of Chicago, "ROS 2 Intro."
+https://classes.cs.uchicago.edu/archive/2025/fall/20600-1/ros2_intro.html
+Accessed October 3, 2026.
+
+[8] Google AI Overview, explanation of accessing fields in a ROS 2
+geometry_msgs/msg/Twist message using dot notation, including
+linear.x and angular.z. Accessed October 5, 2026.
+
+[9] Google AI Overview, explanation that ROS 2 Python messages are instantiated
+by calling the message class constructor and populated by assigning to message fields.
+Accessed October 5, 2026.
+
+[10] Robotics Back-End, "ROS2 – Create Custom Message."
+https://roboticsbackend.com/ros2-create-custom-message/
+Accessed October 5, 2026.
+
+[11] Muse AI, response explaining ROS 2 turtlesim triangle drawing using
+TeleportAbsolute, SetPen, Twist commands, pose feedback, and triangle vertex
+geometry. Accessed October 7, 2026. Full transcript saved in
+ai_citations/muse_ai_triangle_drawing.txt
+
+[12] ROS Wiki, "turtlesim." https://wiki.ros.org/turtlesim
+Accessed October 7, 2026.
+
+[13] Google Gemini AI Overview, explanation of ROS 2 Python Future.add_done_callback() for asynchronous service and action calls, including use with call_async(). 
+Accessed October 7, 2026. 
+
+[14] Google Gemini AI Overview, explanation of using Python modulo (%) for circular list indexing so the index wraps from the last element back to 0. 
+Accessed October 8, 2026.
+
+
+

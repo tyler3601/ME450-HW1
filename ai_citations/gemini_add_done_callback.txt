@@ -1,0 +1,54 @@
+My search: add_done_callback python ros2 example
+
+Gemini:
+
+In ROS 2 Python (rclpy), .add_done_callback() is used to attach a callback function to a Future object (returned by asynchronous calls like call_async() on service clients or send_goal_async() on action clients) so that your code handles the result automatically when it is ready without blocking the node.
+
+Example: ROS 2 Python Service Client with add_done_callback
+
+import sys
+import rclpy
+from rclpy.node import Node
+from example_interfaces.srv import AddTwoInts
+
+
+class MinimalClientAsync(Node):
+
+    def __init__(self):
+        super().__init__('minimal_client_async')
+        # Create a client for the AddTwoInts service
+        self.cli = self.create_client(AddTwoInts, 'add_two_ints')
+        while not self.cli.wait_for_service(timeout_sec=1.0):
+            self.get_logger().info('service not available, waiting again...')
+        self.req = AddTwoInts.Request()
+
+    def send_request(self, a, b):
+        self.req.a = a
+        self.req.b = b
+        # Call the service asynchronously
+        self.future = self.cli.call_async(self.req)
+        # Attach the callback function to be executed when the future completes
+        self.future.add_done_callback(self.service_response_callback)
+
+    def service_response_callback(self, future):
+        try:
+            # Get the result from the completed future
+            response = future.result()
+            self.get_logger().info(f'Result of add_two_ints: {response.sum}')
+        except Exception as e:
+            self.get_logger().error(f'Service call failed: {e}')
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    minimal_client = MinimalClientAsync()
+    minimal_client.send_request(2, 3)
+
+    # Spin the node so the executor can process the future and trigger the callback
+    rclpy.spin(minimal_client)
+    minimal_client.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()

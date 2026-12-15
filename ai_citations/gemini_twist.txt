@@ -1,0 +1,23 @@
+My Search: ros2 geometry message twist how to access elements
+
+You can access elements of a ROS 2 geometry_msgs/msg/Twist message using standard dot notation for the linear and angular vectors (x, y, z).
+Message Structure
+A Twist message consists of two Vector3 fields:
+• linear (fields: x, y, z)
+• angular (fields: x, y, z)
+Python Access Example
+python
+from geometry_msgs.msg import Twist
+
+# Create a twist message
+twist_msg = Twist()
+
+# Assign values
+twist_msg.linear.x = 0.5
+twist_msg.angular.z = 1.0
+
+# Read/access elements
+forward_speed = twist_msg.linear.x
+turn_speed = twist_msg.angular.z
+
+print(f"Linear X: {forward_speed}, Angular Z: {turn_speed}")

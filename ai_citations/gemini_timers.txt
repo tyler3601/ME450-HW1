@@ -1,0 +1,32 @@
+My Search: Using ros2 timer
+
+
+AI Overview
+A ROS 2 timer is a core component used to execute a specific callback function periodically at a set time interval within a node.
+How ROS 2 Timers Work
+• Periodic Execution: Triggers a user-defined callback function at a fixed time period.
+• Executor Integration: Works with ROS 2 executors (rclpy or rclcpp) to handle callbacks safely alongside subscriptions and services.
+• Clock Sources: Can use standard system/wall time or ROS simulation time (use_sim_time).
+
+Code Examples
+Python (rclpy)
+In Python, create a timer inside a node using self.create_timer():
+
+import rclpy
+from rclpy.node import Node
+
+class TimerNode(Node):
+    def __init__(self):
+        super().__init__('timer_node')
+        # Create a timer that fires every 1.0 second
+        self.timer = self.create_timer(1.0, self.timer_callback)
+
+    def timer_callback(self):
+        self.get_logger().info('Timer triggered!')
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = TimerNode()
+    rclpy.spin(node)
+    rclpy.shutdown()
+

@@ -1,0 +1,12 @@
+My Search: how to make instantiation message ros2
+
+You can instantiate and populate a ROS 2 message in Python by simply calling the message class constructor and assigning values to its fields.
+Python Example
+python
+from std_msgs.msg import String
+
+# Instantiate the message
+msg = String()
+
+# Assign a value to the data field
+msg.data = 'Hello, ROS 2!'
