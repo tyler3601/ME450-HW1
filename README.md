@@ -1,4 +1,4 @@
-# ROS 2 Waypoint Following in Turtlesim
+# ROS 2 Waypoint Navigation
 
 **Tyler Moran | Northwestern University | ME 450 Embedded Systems in Robotics**
 
@@ -47,7 +47,7 @@ Clone the repository into a ROS 2 workspace:
 ```bash
 mkdir -p ~/waypoint_ws/src
 cd ~/waypoint_ws/src
-git clone https://github.com/tyler3601/ME450-HW1.git
+git clone https://github.com/tyler3601/ROS2-Waypoint-Navigation.git
 ```
 
 Build and source the workspace:
